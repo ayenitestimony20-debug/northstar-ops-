@@ -35,7 +35,6 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24.15.0
-          cache: npm
       - name: Decode and restore the reviewed source package
         run: |
           cat .bootstrap/source-*.b64 | tr -d '\r\n \t' | base64 --decode > /tmp/northstar-source.zip
