@@ -1,1 +1,1 @@
-Verified Northstar source archive is ready. SHA-256: 8e02889ec48d634de40946dc57816b6f82ab16b37ca67b297ed74ac49253b8ce. Restore application source, generate lockfile, run PostgreSQL verification, build both containers, and publish source after rebasing on latest main.
+Verified Northstar source archive is ready for full restore and publication. SHA-256: 8e02889ec48d634de40946dc57816b6f82ab16b37ca67b297ed74ac49253b8ce. All application checks passed on the previous restore run; final source publication will rebase onto latest main.
