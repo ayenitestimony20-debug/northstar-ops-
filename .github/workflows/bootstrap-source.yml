@@ -52,6 +52,8 @@ jobs:
         run: npm run db:generate
       - name: Apply database migrations
         run: npm run db:deploy
+      - name: Apply strict TypeScript and JWT configuration fixes
+        run: node .github/scripts/patch-northstar.cjs
       - name: Type-check API and web
         run: npm run typecheck
       - name: Run domain and API tests
