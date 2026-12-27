@@ -1,2 +1,1 @@
-Northstar source archive SHA-256 verified.
-PostgreSQL integration fixture normalizes the generated SKU to uppercase, matching the strict database SKU constraint.
+Northstar application source, dependency lockfile, migrations, tests, and Docker builds passed. Workflow CI/security definitions will be added separately because the repository automation token cannot publish workflow files.
