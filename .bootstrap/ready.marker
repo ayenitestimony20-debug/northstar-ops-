@@ -1,1 +1,5 @@
-Source archive staged in nine contiguous base64 chunks. Expected archive SHA-256: 8e02889ec48d634de40946dc57816b6f82ab16b37ca67b297ed74ac49253b8ce
+Northstar archive staging verified.
+Base64 concatenated length: 63972 characters.
+FNV-1a checksum of ordered encoded archive: 3e5acdab.
+Decoded source archive SHA-256 expected: 8e02889ec48d634de40946dc57816b6f82ab16b37ca67b297ed74ac49253b8ce.
+Source archive: source.tar.gz; restore only after SHA-256 verification.
