@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   restore-and-verify:
-    if: contains(github.event.head_commit.added, '.bootstrap/ready.marker') || contains(github.event.head_commit.modified, '.bootstrap/ready.marker')
+    if: github.event.head_commit.message == 'bootstrap: rerun verified source publication with branch sync'
     runs-on: ubuntu-latest
     services:
       postgres:
