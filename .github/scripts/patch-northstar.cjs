@@ -71,6 +71,12 @@ export const env = {
 `
 );
 
+replaceExactly(
+  'apps/api/test/integration/inventory.integration.test.ts',
+  "${`SKU-${suffix.slice(0, 8)}`}",
+  "${`SKU-${suffix.slice(0, 8).toUpperCase()}`}"
+);
+
 const modules = [
   'apps/api/src/modules/auth/auth.module.ts',
   'apps/api/src/modules/inventory/inventory.module.ts',
