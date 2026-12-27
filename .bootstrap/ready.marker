@@ -1,1 +1,1 @@
-Northstar application source, dependency lockfile, migrations, tests, and Docker builds passed. Workflow CI/security definitions will be added separately because the repository automation token cannot publish workflow files.
+Northstar source archive verified (SHA-256 8e02889ec48d634de40946dc57816b6f82ab16b37ca67b297ed74ac49253b8ce). Full application checks previously passed; publish step now syncs with latest main before push.
