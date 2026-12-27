@@ -37,6 +37,7 @@ jobs:
       - name: Decode and restore the reviewed source package
         run: |
           cat .bootstrap/source-*.b64 | tr -d '\r\n \t' | base64 --decode > /tmp/northstar-source.tar.gz
+          echo '8e02889ec48d634de40946dc57816b6f82ab16b37ca67b297ed74ac49253b8ce  /tmp/northstar-source.tar.gz' | sha256sum --check
           tar -tzf /tmp/northstar-source.tar.gz
           tar -xzf /tmp/northstar-source.tar.gz -C .
           rm -rf .bootstrap
