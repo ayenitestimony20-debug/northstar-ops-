@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: northstar_ops
+          POSTGRES_USER: northstar
+          POSTGRES_PASSWORD: northstar_ci_password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U northstar -d northstar_ops"
+          --health-interval 5s --health-timeout 3s --health-retries 15
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://northstar:northstar_ci_password@localhost:5432/northstar_ops
+      JWT_ACCESS_SECRET: ci-only-secret-not-for-production-012345678901234567890123
+      WEB_ORIGIN: http://localhost:5173
+      RUN_DB_TESTS: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.15.0
+      - name: Require committed dependency lockfile
+        run: test -s package-lock.json
+      - name: Install exact locked dependencies
+        run: npm ci --no-audit --no-fund
+      - run: npm run db:generate
+      - run: npm run db:deploy
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:integration
+      - run: npm run build
+      - name: Build API container
+        run: docker build -f Dockerfile.api -t northstar-api:ci .
+      - name: Build web container
+        run: docker build -f apps/web/Dockerfile -t northstar-web:ci .
