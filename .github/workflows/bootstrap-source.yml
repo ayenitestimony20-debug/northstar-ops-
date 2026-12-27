@@ -1,0 +1,72 @@
+name: Bootstrap Northstar source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.bootstrap/**'
+
+permissions:
+  contents: write
+
+jobs:
+  restore-and-verify:
+    if: github.event.head_commit.message == 'bootstrap: materialize Northstar source package'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: northstar_ops
+          POSTGRES_USER: northstar
+          POSTGRES_PASSWORD: northstar_ci_password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U northstar -d northstar_ops"
+          --health-interval 5s --health-timeout 3s --health-retries 15
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://northstar:northstar_ci_password@localhost:5432/northstar_ops
+      JWT_ACCESS_SECRET: ci-only-secret-not-for-production-012345678901234567890123
+      WEB_ORIGIN: http://localhost:5173
+      RUN_DB_TESTS: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.15.0
+          cache: npm
+      - name: Decode and restore the reviewed source package
+        run: |
+          cat .bootstrap/source-*.b64 | tr -d '\r\n \t' | base64 --decode > /tmp/northstar-source.zip
+          unzip -t /tmp/northstar-source.zip
+          unzip -oq /tmp/northstar-source.zip -d .
+          rm -rf .bootstrap
+      - name: Generate a reproducible workspace lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Install exact locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Generate Prisma Client
+        run: npm run db:generate
+      - name: Apply database migrations
+        run: npm run db:deploy
+      - name: Type-check API and web
+        run: npm run typecheck
+      - name: Run domain and API tests
+        run: npm test
+      - name: Run PostgreSQL integration tests
+        run: npm run test:integration
+      - name: Build production applications
+        run: npm run build
+      - name: Build API container
+        run: docker build -f Dockerfile.api -t northstar-api:ci .
+      - name: Build web container
+        run: docker build -f apps/web/Dockerfile -t northstar-web:ci .
+      - name: Commit complete source and lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "No source changes to publish." && exit 0
+          git commit -m "build: publish Northstar source and reproducible lockfile"
+          git push origin HEAD:main
