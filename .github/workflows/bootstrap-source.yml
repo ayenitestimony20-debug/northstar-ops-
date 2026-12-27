@@ -75,4 +75,5 @@ jobs:
           git reset -- .github/workflows/ci.yml .github/workflows/security.yml
           git diff --cached --quiet && echo "No source changes to publish." && exit 0
           git commit -m "build: publish Northstar source and reproducible lockfile"
+          git pull --rebase origin main
           git push origin HEAD:main
