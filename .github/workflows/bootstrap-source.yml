@@ -37,9 +37,9 @@ jobs:
           node-version: 24.15.0
       - name: Decode and restore the reviewed source package
         run: |
-          cat .bootstrap/source-*.b64 | tr -d '\r\n \t' | base64 --decode > /tmp/northstar-source.zip
-          unzip -t /tmp/northstar-source.zip
-          unzip -oq /tmp/northstar-source.zip -d .
+          cat .bootstrap/source-*.b64 | tr -d '\r\n \t' | base64 --decode > /tmp/northstar-source.tar.gz
+          tar -tzf /tmp/northstar-source.tar.gz
+          tar -xzf /tmp/northstar-source.tar.gz -C .
           rm -rf .bootstrap
       - name: Generate a reproducible workspace lockfile
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
