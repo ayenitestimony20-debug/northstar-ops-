@@ -71,6 +71,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
+          git reset -- .github/workflows/ci.yml .github/workflows/security.yml
           git diff --cached --quiet && echo "No source changes to publish." && exit 0
           git commit -m "build: publish Northstar source and reproducible lockfile"
           git push origin HEAD:main
