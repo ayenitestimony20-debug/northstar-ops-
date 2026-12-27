@@ -1,3 +1,2 @@
-Northstar source archive verified.
-Base64 length 63972; ordered FNV-1a 3e5acdab; source.tar.gz SHA-256 8e02889ec48d634de40946dc57816b6f82ab16b37ca67b297ed74ac49253b8ce.
-The bootstrap workflow aligns @vitejs/plugin-react with the Vite 8 toolchain before dependency resolution.
+Northstar source archive checksum verified and typecheck patcher added.
+Archive SHA-256: 8e02889ec48d634de40946dc57816b6f82ab16b37ca67b297ed74ac49253b8ce.
