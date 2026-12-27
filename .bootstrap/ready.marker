@@ -1,2 +1,2 @@
-Northstar source archive checksum verified and typecheck patcher added.
-Archive SHA-256: 8e02889ec48d634de40946dc57816b6f82ab16b37ca67b297ed74ac49253b8ce.
+Northstar source archive SHA-256 verified.
+PostgreSQL integration fixture normalizes the generated SKU to uppercase, matching the strict database SKU constraint.
