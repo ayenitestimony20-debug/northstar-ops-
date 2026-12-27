@@ -1,5 +1,3 @@
-Northstar archive staging verified.
-Base64 concatenated length: 63972 characters.
-FNV-1a checksum of ordered encoded archive: 3e5acdab.
-Decoded source archive SHA-256 expected: 8e02889ec48d634de40946dc57816b6f82ab16b37ca67b297ed74ac49253b8ce.
-Source archive: source.tar.gz; restore only after SHA-256 verification.
+Northstar source archive verified.
+Base64 length 63972; ordered FNV-1a 3e5acdab; source.tar.gz SHA-256 8e02889ec48d634de40946dc57816b6f82ab16b37ca67b297ed74ac49253b8ce.
+The bootstrap workflow aligns @vitejs/plugin-react with the Vite 8 toolchain before dependency resolution.
