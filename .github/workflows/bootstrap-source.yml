@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - '.bootstrap/**'
+      - '.bootstrap/ready.marker'
 
 permissions:
   contents: write
