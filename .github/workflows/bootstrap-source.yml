@@ -41,6 +41,9 @@ jobs:
           tar -tzf /tmp/northstar-source.tar.gz
           tar -xzf /tmp/northstar-source.tar.gz -C .
           rm -rf .bootstrap
+      - name: Align React plugin with Vite 8
+        run: |
+          node -e "const fs=require('node:fs'); const p='apps/web/package.json'; const j=JSON.parse(fs.readFileSync(p,'utf8')); j.devDependencies['@vitejs/plugin-react']='6.4.0'; fs.writeFileSync(p, JSON.stringify(j,null,2)+'\\n');"
       - name: Generate a reproducible workspace lockfile
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install exact locked dependencies
