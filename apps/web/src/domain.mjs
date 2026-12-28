@@ -30,7 +30,7 @@ export function summarizeInventory(products, warehouses, balances) {
   return {
     skus: productRows.length,
     locations: warehouseRows.filter((warehouse) => !warehouse.isTransit).length,
-    units: physicalRows.reduce((total, row) => total + finiteNumber(row.onHand), 0),
+    units: physicalRows.reduce((total, row) => total + finiteOrZero(row.onHand), 0),
     low: physicalRows.filter((row) => {
       const available = finiteNumber(row.available);
       const reorderPoint = finiteNumber(row.reorderPoint);
