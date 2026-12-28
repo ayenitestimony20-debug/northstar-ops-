@@ -14,7 +14,11 @@ export function filterProducts(products, query) {
 
 function finiteNumber(value) {
   const number = Number(value);
-  return Number.isFinite(number) ? number : 0;
+  return Number.isFinite(number) ? number : null;
+}
+
+function finiteOrZero(value) {
+  return finiteNumber(value) ?? 0;
 }
 
 export function summarizeInventory(products, warehouses, balances) {
@@ -27,8 +31,10 @@ export function summarizeInventory(products, warehouses, balances) {
     skus: productRows.length,
     locations: warehouseRows.filter((warehouse) => !warehouse.isTransit).length,
     units: physicalRows.reduce((total, row) => total + finiteNumber(row.onHand), 0),
-    low: physicalRows.filter(
-      (row) => finiteNumber(row.available) <= finiteNumber(row.reorderPoint)
-    ).length
+    low: physicalRows.filter((row) => {
+      const available = finiteNumber(row.available);
+      const reorderPoint = finiteNumber(row.reorderPoint);
+      return available !== null && reorderPoint !== null && available <= reorderPoint;
+    }).length
   };
 }
