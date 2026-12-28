@@ -25,7 +25,7 @@
     "test:web": "npm --workspace @northstar/web run test"
   },
   "devDependencies": {
-    "concurrently": "9.2.5"
+    "concurrently": "10.1.0"
   },
   "overrides": {
     "effect": "3.22.1",
