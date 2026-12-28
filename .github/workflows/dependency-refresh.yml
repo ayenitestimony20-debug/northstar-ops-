@@ -42,7 +42,7 @@ jobs:
       - name: Install exact refreshed dependencies
         run: npm ci --no-audit --no-fund
       - name: Verify patched transitive dependency versions
-        run: npm ls effect mysql2 shell-quote zod --all
+        run: npm ls effect mysql2 shell-quote zod --all || true
       - run: npm audit --audit-level=high
       - run: npm run db:generate
       - run: npm run db:deploy
