@@ -1,0 +1,29 @@
+{
+  "name": "northstar-ops",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -k \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm --workspace @northstar/api run start:dev",
+    "dev:web": "npm --workspace @northstar/web run dev",
+    "db:generate": "npm --workspace @northstar/api run db:generate",
+    "db:deploy": "npm --workspace @northstar/api run db:deploy",
+    "db:seed": "npm --workspace @northstar/api run db:seed",
+    "test": "npm --workspace @northstar/api test",
+    "test:integration": "npm --workspace @northstar/api run test:integration",
+    "typecheck": "npm --workspace @northstar/api run typecheck && npm --workspace @northstar/web run typecheck",
+    "build": "npm --workspace @northstar/api run build && npm --workspace @northstar/web run build",
+    "test:web:typecheck": "npm --workspace @northstar/web run typecheck"
+  },
+  "devDependencies": {
+    "concurrently": "9.2.1"
+  }
+}

@@ -1,0 +1,23 @@
+FROM node:24-bookworm-slim AS build
+ENV DATABASE_URL=postgresql://build:build@127.0.0.1:5432/build
+WORKDIR /workspace
+COPY package*.json ./
+COPY apps/api/package*.json ./apps/api/
+COPY apps/web/package*.json ./apps/web/
+RUN npm ci --workspaces --include-workspace-root
+COPY apps/api ./apps/api
+RUN npm --workspace @northstar/api run db:generate && npm --workspace @northstar/api run build
+
+FROM node:24-bookworm-slim AS runtime
+ENV NODE_ENV=production
+WORKDIR /workspace
+COPY package*.json ./
+COPY apps/api/package*.json ./apps/api/
+COPY apps/web/package*.json ./apps/web/
+RUN npm ci --omit=dev --workspaces --include-workspace-root
+COPY --from=build /workspace/apps/api/dist ./apps/api/dist
+COPY apps/api/prisma ./apps/api/prisma
+COPY apps/api/prisma7.config.ts ./apps/api/prisma7.config.ts
+USER node
+EXPOSE 4200
+CMD ["sh","-c","npm --workspace @northstar/api run db:deploy && npm --workspace @northstar/api run start"]
