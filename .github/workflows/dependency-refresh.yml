@@ -36,9 +36,13 @@ jobs:
         with:
           node-version: 24.15.0
       - name: Regenerate lockfile from reviewed package manifests
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+        run: |
+          rm -f package-lock.json
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Install exact refreshed dependencies
         run: npm ci --no-audit --no-fund
+      - name: Verify patched transitive dependency versions
+        run: npm ls effect mysql2 shell-quote zod --all
       - run: npm audit --audit-level=high
       - run: npm run db:generate
       - run: npm run db:deploy
