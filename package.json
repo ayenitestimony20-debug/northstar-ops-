@@ -30,5 +30,5 @@
     "effect": "3.22.1",
     "mysql2": "3.25.0"
   },
-  "description": "Multi-warehouse inventory and procurement operations platform"
+  "description": "Multi-warehouse inventory, procurement and operations platform"
 }
