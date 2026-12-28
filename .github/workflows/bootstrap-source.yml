@@ -11,7 +11,6 @@ permissions:
 
 jobs:
   restore-and-verify:
-    if: ${{ hashFiles('.bootstrap/ready.marker') != '' }}
     runs-on: ubuntu-latest
     services:
       postgres:
