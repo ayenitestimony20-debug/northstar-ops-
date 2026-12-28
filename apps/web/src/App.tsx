@@ -2,6 +2,7 @@ import { useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Activity, ArrowLeftRight, Bookmark, Boxes, ClipboardList, LayoutDashboard, LogOut, PackagePlus, Plus, RefreshCw, Search, ShieldCheck, Warehouse as WarehouseIcon } from 'lucide-react';
 import { api, type Balance, type Product, type Session, type Warehouse } from './api';
+import { filterProducts, summarizeInventory } from './domain.mjs';
 
 type Tab='overview'|'products'|'inventory'|'reservations'|'movements'|'transfers';
 function Login({onLogin}:{onLogin:(session:Session)=>void}) {
@@ -56,13 +57,13 @@ function Login({onLogin}:{onLogin:(session:Session)=>void}) {
 export default function App(){
   const [session,setSession]=useState<Session|null>(()=>{const saved=sessionStorage.getItem('northstar.session');if(!saved)return null;try{return JSON.parse(saved) as Session;}catch{return null;}}); const [tab,setTab]=useState<Tab>('overview'); const [search,setSearch]=useState(''); const queryClient=useQueryClient();
   const products=useQuery({queryKey:['products'],queryFn:()=>api<Product[]>('/products'),enabled:!!session});
-  const filteredProducts=useMemo(()=>{const term=search.trim().toLocaleLowerCase();return (products.data??[]).filter(p=>!term||p.sku.toLocaleLowerCase().includes(term)||p.name.toLocaleLowerCase().includes(term));},[products.data,search]);
+  const filteredProducts=useMemo(()=>filterProducts(products.data??[],search),[products.data,search]);
   const warehouses=useQuery({queryKey:['warehouses'],queryFn:()=>api<Warehouse[]>('/warehouses'),enabled:!!session});
   const balances=useQuery({queryKey:['balances'],queryFn:()=>api<Balance[]>('/inventory/balances'),enabled:!!session});
   const [productForm,setProductForm]=useState({sku:'',name:'',unit:'each',reorderPoint:'0'}); const [adjustForm,setAdjustForm]=useState({productId:'',warehouseId:'',delta:'',movementType:'RECEIPT',reason:''}); const [message,setMessage]=useState(''); const adjustmentRequest=useRef<{body:string;key:string}|null>(null);
   const createProduct=useMutation({mutationFn:()=>api('/products',{method:'POST',body:JSON.stringify({...productForm,reorderPoint:Number(productForm.reorderPoint)})}),onSuccess:()=>{setProductForm({sku:'',name:'',unit:'each',reorderPoint:'0'});setMessage('Product created.');queryClient.invalidateQueries({queryKey:['products']});},onError:e=>setMessage(e instanceof Error?e.message:'Product could not be created.')});
   const adjust=useMutation({mutationFn:()=>{const body=JSON.stringify({...adjustForm,delta:Number(adjustForm.delta)});const key=adjustmentRequest.current?.body===body?adjustmentRequest.current.key:crypto.randomUUID();adjustmentRequest.current={body,key};return api('/inventory/adjustments',{method:'POST',headers:{'Idempotency-Key':key},body});},onSuccess:()=>{adjustmentRequest.current=null;setMessage('Stock adjustment recorded.');setAdjustForm({...adjustForm,delta:'',reason:''});queryClient.invalidateQueries({queryKey:['balances']});},onError:e=>setMessage(e instanceof Error?e.message:'Stock adjustment failed.')});
-  const summary=useMemo(()=>{const rows=balances.data??[];return {skus:products.data?.length??0,locations:warehouses.data?.filter(w=>!w.isTransit).length??0,units:rows.reduce((n,b)=>n+Number(b.onHand),0),low:rows.filter(b=>b.warehouseCode!=='TRANSIT'&&Number(b.available)<=Number(b.reorderPoint)).length};},[balances.data,products.data,warehouses.data]);
+  const summary=useMemo(()=>summarizeInventory(products.data??[],warehouses.data??[],balances.data??[]),[balances.data,products.data,warehouses.data]);
   if(!session)return <Login onLogin={(value)=>{sessionStorage.setItem('northstar.access',value.accessToken);sessionStorage.setItem('northstar.session',JSON.stringify(value));setSession(value);}}/>;
   const nav:[Tab,string,any][]=[['overview','Overview',LayoutDashboard],['products','Products',Boxes],['inventory','Inventory',ClipboardList],['reservations','Reservations',Bookmark],['movements','Movements',Activity],['transfers','Transfers',ArrowLeftRight]];
   const logout=()=>{sessionStorage.removeItem('northstar.access');sessionStorage.removeItem('northstar.session');setSession(null);queryClient.clear();};
