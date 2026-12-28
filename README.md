@@ -85,11 +85,14 @@ npm run db:generate
 npm run db:deploy
 npm run typecheck
 npm test
+npm run test:web
 npm run test:integration
 npm run build
 ```
 
 The integration test requires a dedicated disposable PostgreSQL database. The CI workflow provisions its own PostgreSQL service. Never point integration tests at a production database.
+
+The web workspace also has a dependency-free Node test suite for product search and inventory summary calculations. It verifies case-insensitive search, empty-query behaviour, exclusion of the in-transit warehouse from physical on-hand totals, low-stock calculations, malformed numeric values and empty API result sets.
 
 ## Honest release status
 
