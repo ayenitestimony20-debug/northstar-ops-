@@ -1,0 +1,61 @@
+name: Refresh and verify dependencies
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'apps/api/package.json'
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: northstar_ops
+          POSTGRES_USER: northstar
+          POSTGRES_PASSWORD: northstar_ci_password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U northstar -d northstar_ops"
+          --health-interval 5s --health-timeout 3s --health-retries 15
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://northstar:northstar_ci_password@localhost:5432/northstar_ops
+      JWT_ACCESS_SECRET: ci-only-secret-not-for-production-012345678901234567890123
+      WEB_ORIGIN: http://localhost:5173
+      RUN_DB_TESTS: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.15.0
+      - name: Regenerate lockfile from reviewed package manifests
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Install exact refreshed dependencies
+        run: npm ci --no-audit --no-fund
+      - run: npm audit --audit-level=high
+      - run: npm run db:generate
+      - run: npm run db:deploy
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:integration
+      - run: npm run build
+      - name: Build API container
+        run: docker build -f Dockerfile.api -t northstar-api:ci .
+      - name: Build web container
+        run: docker build -f apps/web/Dockerfile -t northstar-web:ci .
+      - name: Publish verified lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git diff --cached --quiet && echo "Lockfile is already current." && exit 0
+          git commit -m "build: refresh audited dependency lockfile"
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main
