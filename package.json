@@ -21,7 +21,8 @@
     "test:integration": "npm --workspace @northstar/api run test:integration",
     "typecheck": "npm --workspace @northstar/api run typecheck && npm --workspace @northstar/web run typecheck",
     "build": "npm --workspace @northstar/api run build && npm --workspace @northstar/web run build",
-    "test:web:typecheck": "npm --workspace @northstar/web run typecheck"
+    "test:web:typecheck": "npm --workspace @northstar/web run typecheck",
+    "test:web": "npm --workspace @northstar/web run test"
   },
   "devDependencies": {
     "concurrently": "9.2.5"
